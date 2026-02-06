@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4680C2">
+    <title>Кухня за 5 минут</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+</head>
+<body>
+    <!-- Loader -->
+    <div id="loader" class="loader">
+        <div class="spinner"></div>
+        <p>Загрузка...</p>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="app" style="display: none;">
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <button id="backBtn" class="back-btn" style="display: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <h1 id="headerTitle" class="header-title">Рассчитайте вашу кухню</h1>
+                <div class="header-bonus" id="headerBonus">
+                    <span class="bonus-icon">🎁</span>
+                    <span id="bonusAmount">0</span> ₽
+                </div>
+            </div>
+        </header>
+
+        <!-- Screen 1: Calculator -->
+        <section id="calculatorScreen" class="screen active">
+            <div class="container">
+                <div class="card">
+                    <div class="card-content">
+                        <div class="form-group">
+                            <label class="form-label">Выберите планировку:</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="layout" value="straight" checked>
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Прямая</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="layout" value="corner">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Угловая</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="layout" value="u-shaped">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">П-образная</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="layout" value="island">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Островная</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Размер кухни: <span id="sizeValue">10</span> м²
+                            </label>
+                            <input type="range" id="sizeSlider" class="slider" min="5" max="25" value="10" step="0.5">
+                            <div class="slider-labels">
+                                <span>5 м²</span>
+                                <span>25 м²</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Ценовой сегмент:</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="segment" value="economy" checked>
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Эконом</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="segment" value="standard">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Стандарт</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="segment" value="premium">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">Премиум</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="price-result">
+                            <div class="price-label">Ориентировочная стоимость:</div>
+                            <div class="price-value" id="priceValue">150 000 ₽</div>
+                            <div class="price-note">* Точная цена после замера</div>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-secondary" id="viewProjectsBtn">
+                                🎨 Посмотреть примеры
+                            </button>
+                            <button class="btn btn-primary" id="orderMeasurementBtn">
+                                📞 Заказать бесплатный замер
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>💡 Что включено в стоимость:</h3>
+                    <ul class="info-list">
+                        <li>✓ Бесплатный выезд замерщика</li>
+                        <li>✓ 3D дизайн-проект</li>
+                        <li>✓ Изготовление и доставка</li>
+                        <li>✓ Профессиональный монтаж</li>
+                        <li>✓ Гарантия 3 года</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 2: Gallery -->
+        <section id="galleryScreen" class="screen">
+            <div class="container">
+                <div class="filters">
+                    <select id="styleFilter" class="filter-select">
+                        <option value="all">Все стили</option>
+                        <option value="scandinavian">Скандинавский</option>
+                        <option value="loft">Лофт</option>
+                        <option value="classic">Классика</option>
+                        <option value="modern">Современный</option>
+                        <option value="minimalism">Минимализм</option>
+                    </select>
+                    <select id="priceFilter" class="filter-select">
+                        <option value="all">Любая цена</option>
+                        <option value="0-150000">До 150 000 ₽</option>
+                        <option value="150000-250000">150 000 - 250 000 ₽</option>
+                        <option value="250000-999999">От 250 000 ₽</option>
+                    </select>
+                </div>
+
+                <div id="projectsGrid" class="projects-grid">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 3: Order Form -->
+        <section id="orderScreen" class="screen">
+            <div class="container">
+                <div class="bonus-banner">
+                    <div class="bonus-icon-large">🎁</div>
+                    <div class="bonus-content">
+                        <div class="bonus-title">Ваши бонусы: <span id="currentBonus">500</span> ₽</div>
+                        <div class="bonus-subtitle">За заявку +1000 ₽ на следующий заказ</div>
+                    </div>
+                </div>
+
+                <form id="orderForm" class="order-form">
+                    <div class="form-group">
+                        <label class="form-label">Ваше имя *</label>
+                        <input type="text" id="userName" class="form-input" placeholder="Иван Петров" required>
+                        <span class="error-message" id="nameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Телефон *</label>
+                        <input type="tel" id="userPhone" class="form-input" placeholder="+7 (___) ___-__-__" required>
+                        <span class="error-message" id="phoneError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Адрес кухни *</label>
+                        <input type="text" id="userAddress" class="form-input" placeholder="г. Москва, ул. Примерная, д. 1" required>
+                        <span class="error-message" id="addressError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Желаемая дата замера</label>
+                        <input type="date" id="measurementDate" class="form-input" min="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Комментарий</label>
+                        <textarea id="userComment" class="form-textarea" placeholder="Хочу кухню в стиле лофт с островом..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreePolicy" required>
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">
+                                Согласен с <a href="#" class="link">политикой конфиденциальности</a>
+                            </span>
+                        </label>
+                        <span class="error-message" id="policyError"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large" id="submitBtn">
+                        <span class="btn-text">📞 Заказать звонок менеджера</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner-small"></span>
+                        </span>
+                    </button>
+                </form>
+
+                <div class="referral-card">
+                    <div class="referral-content">
+                        <h3>🔗 Пригласи друга — получи скидку 5%!</h3>
+                        <p>Поделитесь приложением с другом. Когда он закажет кухню, вы оба получите скидку.</p>
+                        <button class="btn btn-secondary" id="shareBtn">
+                            Поделиться ссылкой
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal for project details -->
+        <div id="projectModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" id="modalClose">&times;</button>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="modal">
+            <div class="modal-content success-modal">
+                <div class="success-icon">✅</div>
+                <h2>Заявка принята!</h2>
+                <p>Менеджер свяжется с вами в течение 30 минут</p>
+                <div class="success-bonus">
+                    <span class="bonus-badge">+1000 ₽</span>
+                    <span>начислено на бонусный счет</span>
+                </div>
+                <button class="btn btn-primary" id="successClose">Отлично!</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/vk-bridge.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/gallery.js"></script>
+    <script src="js/form.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
